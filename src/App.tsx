@@ -1,34 +1,41 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
-import "./App.css";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ErrorBoundary } from "react-error-boundary";
+import { HelmetProvider } from "react-helmet-async";
 import Toaster from "./components/Toaster";
+import { AwsAmplifyAuthProvider } from "./context/AwsAmplifyAuthProvider";
+import AppLoaderHOC from "./components/AppLoaderHOC";
+import NetworkWrapper, { NO_INTERNET_ERROR } from "./components/NetworkWrapper";
+import Routes from "./route/Routes";
+import NoInternet from "./components/NoInternet";
+import Error from "./components/Error";
+import "./App.css";
+
+const queryClient = new QueryClient();
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <ErrorBoundary
+        fallbackRender={({ error, resetErrorBoundary }) =>
+          error.message === NO_INTERNET_ERROR ? (
+            <NoInternet handleOnClick={() => window.location.reload()} />
+          ) : (
+            <Error refresh backToHome={() => resetErrorBoundary()} />
+          )
+        }
+      >
+        <HelmetProvider>
+          <AwsAmplifyAuthProvider>
+            <QueryClientProvider client={queryClient}>
+              <AppLoaderHOC>
+                <NetworkWrapper>
+                  <Routes />
+                </NetworkWrapper>
+              </AppLoaderHOC>
+            </QueryClientProvider>
+          </AwsAmplifyAuthProvider>
+        </HelmetProvider>
+      </ErrorBoundary>
       <Toaster />
     </>
   );

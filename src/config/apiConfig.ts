@@ -31,7 +31,6 @@ AxiosService.interceptors.request.use(
       // Use the stored token instead of calling a hook
       const { tokens } = await fetchAuthSession();
       const currentAccessToken = tokens?.accessToken?.toString();
-      console.log("tokens", currentAccessToken);
 
       if (currentAccessToken && config.headers) {
         // Use the .set method if available (AxiosHeaders instance)
@@ -41,7 +40,6 @@ AxiosService.interceptors.request.use(
           // Fallback if headers is just a plain object
           config.headers["Authorization"] = `Bearer ${currentAccessToken}`;
         }
-        console.log("API Call:", `${API_BASE_URL}${config.url}`);
       }
       return config;
     } catch (error) {
@@ -58,27 +56,11 @@ AxiosService.interceptors.request.use(
 
 AxiosService.interceptors.response.use(
   (response) => {
-    console.log("API Call Success:");
     return response.data;
   },
   (error: AxiosError) => {
     const status = error.response?.status;
-
-    // Safely extract error message from response data
-    let message = error.message;
-    if (error.response?.data && typeof error.response.data === "object") {
-      const errorData = error.response.data as Record<string, unknown>;
-      if (
-        errorData.error &&
-        typeof errorData.error === "object" &&
-        (errorData.error as Record<string, unknown>).message
-      ) {
-        message = (errorData.error as Record<string, unknown>)
-          .message as string;
-      } else if (errorData.message && typeof errorData.message === "string") {
-        message = errorData.message;
-      }
-    }
+    const message = getMessageFromError(error);
 
     // Log the error with more context
     console.error(`API Error (${status}):`, message);
@@ -96,7 +78,7 @@ AxiosService.interceptors.response.use(
     // Client errors (4xx) should be handled locally by components
     if (status && status >= 500) {
       toast.error("Server Error", {
-        description: getMessageFromError(error),
+        description: message,
       });
     }
 
