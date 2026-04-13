@@ -14,5 +14,8 @@ export const APP_ROUTES = {
 
   APP: {
     DASHBOARD: "/dashboard",
+    ROUTINE: "/routine",
+    MEAL: "/meals",
+    PROFILE: "/profile",
   },
 } as const;

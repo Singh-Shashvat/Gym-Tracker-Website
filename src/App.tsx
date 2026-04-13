@@ -17,7 +17,7 @@ function App() {
     <>
       <ErrorBoundary
         fallbackRender={({ error, resetErrorBoundary }) =>
-          error.message === NO_INTERNET_ERROR ? (
+          (error as Error).message === NO_INTERNET_ERROR ? (
             <NoInternet handleOnClick={() => window.location.reload()} />
           ) : (
             <Error refresh backToHome={() => resetErrorBoundary()} />
